@@ -1,121 +1,428 @@
+import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'services/storage_stub.dart'
+    if (dart.library.js_interop) 'services/storage_web.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const CvApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+// =========================================================
+// MODELOS DE DATOS (Estilo POO tradicional / DTOs)
+// =========================================================
 
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+class CvData {
+  final String name;
+  final String role;
+  final String location;
+  final String email;
+  final String linkedin;
+  final String github;
+  final String summary;
+  final List<CvSection> sections;
+
+  CvData({
+    required this.name,
+    required this.role,
+    required this.location,
+    required this.email,
+    required this.linkedin,
+    required this.github,
+    required this.summary,
+    required this.sections,
+  });
+
+  factory CvData.fromJson(Map<String, dynamic> json) {
+    final profile = json['profile'] as Map<String, dynamic>;
+    final rawSections = json['sections'] as List;
+
+    List<CvSection> parsedSections = [];
+    for (var s in rawSections) {
+      parsedSections.add(CvSection.fromJson(s as Map<String, dynamic>));
+    }
+
+    return CvData(
+      name: profile['name'] as String,
+      role: profile['role'] as String,
+      location: profile['location'] as String,
+      email: profile['email'] as String,
+      linkedin: profile['linkedin'] as String,
+      github: profile['github'] as String,
+      summary: profile['summary'] as String,
+      sections: parsedSections,
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
+class CvSection {
+  final String id;
   final String title;
+  final List<CvItem> items;
 
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  CvSection({
+    required this.id,
+    required this.title,
+    required this.items,
+  });
+
+  factory CvSection.fromJson(Map<String, dynamic> json) {
+    final rawItems = json['items'] as List;
+
+    List<CvItem> parsedItems = [];
+    for (var item in rawItems) {
+      parsedItems.add(CvItem.fromJson(item as Map<String, dynamic>));
+    }
+
+    return CvSection(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      items: parsedItems,
+    );
+  }
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class CvItem {
+  final String title;
+  final String subtitle;
+  final List<String> bullets;
 
-  void _incrementCounter() {
+  CvItem({
+    required this.title,
+    required this.subtitle,
+    required this.bullets,
+  });
+
+  factory CvItem.fromJson(Map<String, dynamic> json) {
+    final rawBullets = json['bullets'] as List;
+
+    List<String> parsedBullets = [];
+    for (var b in rawBullets) {
+      parsedBullets.add(b.toString());
+    }
+
+    return CvItem(
+      title: json['title'] as String,
+      subtitle: json['subtitle'] as String,
+      bullets: parsedBullets,
+    );
+  }
+}
+
+// =========================================================
+// APLICACIÓN FLUTTER
+// =========================================================
+
+class CvApp extends StatelessWidget {
+  const CvApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'CV Web',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF0F172A),
+          brightness: Brightness.light,
+        ),
+        useMaterial3: true,
+      ),
+      home: const CvHomePage(),
+    );
+  }
+}
+
+class CvHomePage extends StatefulWidget {
+  const CvHomePage({super.key});
+
+  @override
+  State<CvHomePage> createState() => _CvHomePageState();
+}
+
+class _CvHomePageState extends State<CvHomePage> {
+  static const String _storageKey = 'cv_section_order_v1';
+  CvData? _cvData;
+  List<CvSection> _orderedSections = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCvData();
+  }
+
+  Future<void> _loadCvData() async {
+    final jsonStr = await rootBundle.loadString('assets/cv_data.json');
+    final Map<String, dynamic> decodedJson = jsonDecode(jsonStr);
+    final cvData = CvData.fromJson(decodedJson);
+
+    // Creamos una copia modificable de la lista de secciones
+    final List<CvSection> sections = List<CvSection>.from(cvData.sections);
+
+    final savedOrderJson = StorageService.getItem(_storageKey);
+    if (savedOrderJson != null) {
+      try {
+        final List decodedIds = jsonDecode(savedOrderJson) as List;
+        final List<String> savedIds = decodedIds.cast<String>();
+
+        sections.sort((a, b) {
+          final indexA = savedIds.indexOf(a.id);
+          final indexB = savedIds.indexOf(b.id);
+          if (indexA == -1) return 1;
+          if (indexB == -1) return -1;
+          return indexA.compareTo(indexB);
+        });
+      } catch (_) {}
+    }
+
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+      _cvData = cvData;
+      _orderedSections = sections;
+    });
+  }
+
+  void _saveCurrentOrder() {
+    final List<String> ids = [];
+    for (var section in _orderedSections) {
+      ids.add(section.id);
+    }
+    StorageService.setItem(_storageKey, jsonEncode(ids));
+  }
+
+  void _onReorder(int oldIndex, int newIndex) {
+    setState(() {
+      if (newIndex > oldIndex) newIndex -= 1;
+      final CvSection item = _orderedSections.removeAt(oldIndex);
+      _orderedSections.insert(newIndex, item);
+      _saveCurrentOrder();
+    });
+  }
+
+  void _resetOrder() {
+    if (_cvData == null) return;
+    setState(() {
+      _orderedSections = List<CvSection>.from(_cvData!.sections);
+      _saveCurrentOrder();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    if (_cvData == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
+      backgroundColor: const Color.fromARGB(255, 1, 8, 61),
       body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 860),
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 32, 20, 16),
+                  child: _buildHeader(_cvData!),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Arrastra las secciones para reordenarlas',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                      TextButton.icon(
+                        onPressed: _resetOrder,
+                        icon: const Icon(Icons.refresh, size: 16),
+                        label: const Text('Restaurar orden'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 48),
+                sliver: SliverReorderableList(
+                  itemCount: _orderedSections.length,
+                  onReorderItem: _onReorder,
+                  itemBuilder: (context, index) {
+                    final CvSection section = _orderedSections[index];
+                    return _buildSectionCard(section, index);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(CvData data) {
+    return Card(
+      elevation: 0,
+      color: const Color(0xFF0F172A),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(28),
         child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('You have pushed the button this many times:'),
             Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+              data.name,
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              data.role,
+              style: const TextStyle(
+                fontSize: 16,
+                color: Color(0xFF38BDF8),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 16,
+              runSpacing: 8,
+              children: [
+                _contactChip(Icons.location_on, data.location),
+                _contactChip(Icons.email, data.email),
+                _contactChip(Icons.code, data.github),
+                _contactChip(Icons.work, data.linkedin),
+              ],
+            ),
+            const Divider(color: Colors.white24, height: 32),
+            Text(
+              data.summary,
+              style: const TextStyle(
+                fontSize: 14.5,
+                height: 1.5,
+                color: Color(0xFFE2E8F0),
+              ),
             ),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+    );
+  }
+
+  Widget _contactChip(IconData icon, String text) { 
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 15, color: const Color(0xFF94A3B8)),
+        const SizedBox(width: 6),
+        Flexible(
+          child: SelectableText(
+            text,
+            style: const TextStyle(fontSize: 13, color: Color(0xFFCBD5E1)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSectionCard(CvSection section, int index) {
+    return Card(
+      key: ValueKey(section.id),
+      margin: const EdgeInsets.only(bottom: 14),
+      elevation: 0,
+      color: const Color.fromARGB(255, 243, 244, 245),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: const Color.fromARGB(255, 31, 148, 232)),
+      ),
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          initiallyExpanded: true,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          leading: ReorderableDragStartListener(
+            index: index,
+            child: const MouseRegion(
+              cursor: SystemMouseCursors.grab,
+              child: Icon(Icons.drag_indicator, color: Colors.grey),
+            ),
+          ),
+          title: Text(
+            section.title,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 17,
+              color: Color(0xFF0F172A),
+            ),
+          ),
+          childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          children: section.items.map((item) => _buildItem(item)).toList(),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildItem(CvItem item) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              item.title,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 15.5,
+                color: Color(0xFF1E293B),
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              item.subtitle,
+              style: TextStyle(
+                fontSize: 13.5,
+                color: Colors.blueGrey.shade600,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            if (item.bullets.isNotEmpty) const SizedBox(height: 8),
+            ...item.bullets.map(
+              (b) => Padding(
+                padding: const EdgeInsets.only(bottom: 4, left: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('• ',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    Expanded(
+                      child: SelectableText(
+                        b,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          height: 1.4,
+                          color: Color(0xFF334155),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

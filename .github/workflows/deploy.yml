@@ -1,0 +1,45 @@
+name: Build and Deploy Flutter Web CV
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Instalar dependencias
+        run: flutter pub get
+
+      - name: Gate de calidad (Analyze + Tests)
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Inyectar metadatos desde cv_data.json
+        run: dart run scripts/inject_meta.dart
+
+      - name: Compilar Flutter Web
+        run: flutter build web --release --base-href "/webCvMario/"
+
+      - name: Subir artefacto a GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+      - name: Desplegar en GitHub Pages
+        uses: actions/deploy-pages@v4

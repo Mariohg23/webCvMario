@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "title": "Mario | Desarrollador Backend & Ciberseguridad",
+    "description": "CV Web de Mario - Desarrollador Backend (Java/Spring Boot, Python), Flutter y con enfoque en Ciberseguridad."
+  },
+  "profile": {
+    "name": "Mario Hernández García",
+    "role": "Desarrollador de Software Backend / Multiplataforma | Enfoque en Ciberseguridad",
+    "location": "Fuenlabrada, Madrid",
+    "email": "mariohg99@gmail.com",
+    "linkedin": "https://linkedin.com/in/mario-hernández-garcía-71218a2b6",
+    "github": "https://github.com/Mariohg23",
+    "summary": "Desarrollador de Aplicaciones Multiplataforma (DAM) con base sólida en desarrollo backend (Java / Spring Boot, Python) y desarrollo móvil (Flutter / Dart), orientado a evolucionar hacia la ciberseguridad y seguridad de aplicaciones (AppSec). Trayectoria previa como técnico especialista en diagnosis electrónica y asesor técnico, aportando mentalidad analítica en el rastreo de fallos críticos e interpretación de telemetría. Nivel profesional alto de inglés."
+  },
+  "sections": [
+    {
+      "id": "experience",
+      "title": "Experiencia Profesional",
+      "items": [
+        {
+          "title": "Asesor de Servicio Postventa y Técnico",
+          "subtitle": "Mazda — Madrid | Año 2024 -- Año 2026",
+          "bullets": [
+            "Gestión integral de incidencias técnicas, actuando como puente entre el equipo de ingeniería/taller y el cliente final.",
+            "Priorización de cargas de trabajo, seguimiento de garantías técnicas y aseguramiento de estándares de calidad."
+          ]
+        },
+        {
+          "title": "Técnico Especialista en Diagnosis Electrónica",
+          "subtitle": "IVECO / DAF — Madrid | Año 2020 -- Año 2024",
+          "bullets": [
+            "Análisis forense de averías y diagnóstico avanzado en sistemas electrónicos y redes de comunicación embarcadas mediante software de telemetría.",
+            "Interpretación de códigos de error, aislamiento de fallos complejos en hardware/software y validación de integridad tras reparación."
+          ]
+        }        
+      ]
+    },
+    {
+      "id": "projects",
+      "title": "Proyectos Técnicos Destacados",
+      "items": [
+        {
+          "title": "Sistema de Gestión y Trazabilidad Ganadera (herd-service)",
+          "subtitle": "Java • Spring Boot • Flutter/Dart • PostgreSQL (Supabase) • Git",
+          "bullets": [
+            "Arquitectura Backend: Diseño e implementación de API RESTful orientada a microservicios en Spring Boot para gestión de explotaciones ganaderas y control de inventario.",
+            "Aplicación Móvil: Desarrollo en Flutter/Dart con escaneo automatizado de códigos de barras para el registro y validación en campo de Documentos de Identificación Bovina (DIB/DAI).",
+            "Seguridad e Integridad: Modelado relacional en PostgreSQL (Supabase) garantizando trazabilidad, validación de entradas y control de acceso.",
+            "Código fuente y otros desarrollos en Python, Java y Dart disponibles en github.com/Mariohg23."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "title": "Habilidades Técnicas",
+      "items": [
+        {
+          "title": "Stack Principal & Herramientas",
+          "subtitle": "Desarrollo, Bases de Datos e IA",
+          "bullets": [
+            "Lenguajes: Java, Python, Dart, SQL.",
+            "Frameworks y Backend: Spring Boot, Flutter, Desarrollo e integración de APIs REST.",
+            "Bases de Datos: PostgreSQL, Oracle Database, Supabase.",
+            "Herramientas e IA: Git, GitHub, Claude (Anthropic), Postman, análisis de telemetría y logs.",
+            "Áreas de Interés: Seguridad en APIs (AppSec), arquitectura backend y automatización con Python."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "title": "Formación Académica y Certificaciones",
+      "items": [
+        {
+          "title": "CFGS en Desarrollo de Aplicaciones Multiplataforma (DAM)",
+          "subtitle": "IES Ítaca, Madrid | En curso (Finalización 2026/2027)",
+          "bullets": ["Formación técnica para el desarrollo de cualquier tipo de aplicación"]
+        },
+        {
+          "title": "Certificaciones Oficiales",
+          "subtitle":"Plataforma oficial de Anthropic | 2026",
+          "bullets": [
+            "Claude Academy: Claude 101.",
+            "Claude Academy: Claude Code 101."
+          ]
+        },
+        {
+          "title": "CFGS en Automoción",
+          "subtitle": "IES Gaspar Melchor de Jovellanos, Madrid | 2019 – 2021",
+          "bullets": ["Formación técnica y practica de sistemas electrónicos en el mundo del transporte."]
+        },
+        {
+          "title": "Grado en Ingeniería Mecánica (Estudios cursados, sin finalizar)",
+          "subtitle": "Universidad Rey Juan Carlos (URJC), Madrid | 2017 – 2020",
+          "bullets": ["Análisis técnico e implementación de soluciones a problemas reales."]
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "title": "Idiomas",
+      "items": [
+        {
+          "title": "Español  • Inglés",
+          "subtitle": "Nativo • Alto",
+          "bullets": ["Capacidad de expresarme y acostumbrado a trabajar con documentación técnica en inglés"]
+        }
+      ]
+    }
+  ]
+}
