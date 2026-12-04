@@ -11,9 +11,9 @@ void main() {
   runApp(const CvApp());
 }
 
-// =========================================================
-// MODELOS DE DATOS (Estilo POO tradicional / DTOs)
-// =========================================================
+
+// Data reader
+
 
 class CvData {
   final String name;
@@ -111,11 +111,7 @@ class CvItem {
     );
   }
 }
-
-// =========================================================
-// APLICACIÓN FLUTTER
-// =========================================================
-
+// FLUTTER app
 class CvApp extends StatelessWidget {
   const CvApp({super.key});
 
@@ -159,7 +155,6 @@ class _CvHomePageState extends State<CvHomePage> {
     final Map<String, dynamic> decodedJson = jsonDecode(jsonStr);
     final cvData = CvData.fromJson(decodedJson);
 
-    // Creamos una copia modificable de la lista de secciones
     final List<CvSection> sections = List<CvSection>.from(cvData.sections);
 
     final savedOrderJson = StorageService.getItem(_storageKey);
