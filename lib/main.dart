@@ -18,6 +18,7 @@ void main() {
 class CvData {
   final String name;
   final String role;
+  final String? avatar;
   final String location;
   final String email;
   final String linkedin;
@@ -28,6 +29,7 @@ class CvData {
   CvData({
     required this.name,
     required this.role,
+    this.avatar,
     required this.location,
     required this.email,
     required this.linkedin,
@@ -35,6 +37,8 @@ class CvData {
     required this.summary,
     required this.sections,
   });
+
+ 
 
   factory CvData.fromJson(Map<String, dynamic> json) {
     final profile = json['profile'] as Map<String, dynamic>;
@@ -48,14 +52,23 @@ class CvData {
     return CvData(
       name: profile['name'] as String,
       role: profile['role'] as String,
+      avatar: profile['avatar'] as String?,
       location: profile['location'] as String,
       email: profile['email'] as String,
       linkedin: profile['linkedin'] as String,
       github: profile['github'] as String,
       summary: profile['summary'] as String,
       sections: parsedSections,
+
     );
   }
+
+    String get initials {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return '?';
+    if (parts.length == 1) return parts[0][0].toUpperCase();
+    return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+  }  
 }
 
 class CvSection {
@@ -213,10 +226,17 @@ class _CvHomePageState extends State<CvHomePage> {
     }
 
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 1, 8, 61),
-      body: Center(
+      backgroundColor: const Color.fromARGB(255, 19, 33, 57),//const Color.fromARGB(255, 1, 8, 61),
+      body: Stack(
+        children:[
+          Positioned.fill(
+        child: CustomPaint(
+          painter: NetworkMeshPainter(),
+        ),
+        ),
+        Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 860),
+          constraints: const BoxConstraints(maxWidth: 880),
           child: CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
@@ -262,36 +282,76 @@ class _CvHomePageState extends State<CvHomePage> {
           ),
         ),
       ),
+      ]
+    )
     );
   }
 
   Widget _buildHeader(CvData data) {
+    final bool hasAvatar = data.avatar != null && data.avatar!.trim().isNotEmpty;
+
     return Card(
       elevation: 0,
-      color: const Color(0xFF0F172A),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: const Color(0xFF0F172A).withValues(alpha: 0.5)/*const Color.fromARGB(255, 21, 2, 190)*/,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: const Color.fromARGB(255, 31, 148, 232),
+        width: 1.2),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              data.name,
-              style: const TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: const Color.fromARGB(255,31,148,232),
+                      width: 2.2,
+                    )
+                  ),
+                  child: CircleAvatar(
+                    radius: 40,
+                    backgroundColor: const Color(0xFF1E293B),
+                    backgroundImage: hasAvatar ? AssetImage(data.avatar!) : null,
+                    child: hasAvatar ? null :  Text(data.initials, style: TextStyle(
+                      fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF38BDF8),
+                    ),),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        data.name,
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        data.role,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: Color(0xFF38BDF8),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 6),
-            Text(
-              data.role,
-              style: const TextStyle(
-                fontSize: 16,
-                color: Color(0xFF38BDF8),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
+
             const SizedBox(height: 16),
             Wrap(
               spacing: 16,
@@ -313,7 +373,7 @@ class _CvHomePageState extends State<CvHomePage> {
               ),
             ),
             const Divider(color: Colors.white24, height: 32),
-            ElevatedButton(onPressed: () => UrlService.openUrl('CV_MarioHernandez_2026.pdf') , child: const Text('Descargar PDF')),
+            ElevatedButton(onPressed: () => UrlService.openUrl('CV_MarioHernandez_2026.pdf') , child: const Text('Descargar PDF', style: TextStyle(color: Colors.lightBlue))),
           ],
         ),
       ),
@@ -354,12 +414,13 @@ Widget _contactChip(IconData icon, String text, {String? url}) {
   Widget _buildSectionCard(CvSection section, int index) {
     return Card(
       key: ValueKey(section.id),
-      margin: const EdgeInsets.only(bottom: 14),
+      margin: const EdgeInsets.only(bottom: 6),
       elevation: 0,
-      color: const Color.fromARGB(255, 243, 244, 245),
+      color: const Color.fromARGB(255, 6, 19, 49).withValues(alpha: 0.5), //const Color.fromARGB(255, 21, 2, 190),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: const Color.fromARGB(255, 31, 148, 232)),
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: const Color.fromARGB(255, 31, 148, 232),
+        width: 1.2),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -370,7 +431,7 @@ Widget _contactChip(IconData icon, String text, {String? url}) {
             index: index,
             child: const MouseRegion(
               cursor: SystemMouseCursors.grab,
-              child: Icon(Icons.drag_indicator, color: Colors.grey),
+              child: Icon(Icons.drag_indicator, color: Colors.white),
             ),
           ),
           title: Text(
@@ -378,7 +439,7 @@ Widget _contactChip(IconData icon, String text, {String? url}) {
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 17,
-              color: Color(0xFF0F172A),
+              color: Color.fromARGB(255, 255, 255, 255),
             ),
           ),
           childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -401,7 +462,7 @@ Widget _contactChip(IconData icon, String text, {String? url}) {
               style: const TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 15.5,
-                color: Color(0xFF1E293B),
+                color:  Color.fromARGB(255, 208, 212, 216),
               ),
             ),
             const SizedBox(height: 2),
@@ -409,7 +470,7 @@ Widget _contactChip(IconData icon, String text, {String? url}) {
               item.subtitle,
               style: TextStyle(
                 fontSize: 13.5,
-                color: Colors.blueGrey.shade600,
+                color: const Color.fromARGB(255, 162, 168, 179),
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -428,7 +489,7 @@ Widget _contactChip(IconData icon, String text, {String? url}) {
                         style: const TextStyle(
                           fontSize: 14,
                           height: 1.4,
-                          color: Color(0xFF334155),
+                          color: Color.fromARGB(255, 110, 124, 143),
                         ),
                       ),
                     ),
@@ -441,4 +502,55 @@ Widget _contactChip(IconData icon, String text, {String? url}) {
       ),
     );
   }
+}
+class NetworkMeshPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Coordenadas relativas (0.0 a 1.0) de los nodos para adaptarse a cualquier pantalla
+    final List<Offset> relNodes = [
+      const Offset(0.06, 0.14), const Offset(0.14, 0.28), const Offset(0.10, 0.48),
+      const Offset(0.22, 0.18), const Offset(0.26, 0.36), const Offset(0.20, 0.62),
+      const Offset(0.35, 0.12), const Offset(0.38, 0.29), const Offset(0.34, 0.52),
+      const Offset(0.48, 0.20), const Offset(0.52, 0.42), const Offset(0.46, 0.70),
+      const Offset(0.62, 0.15), const Offset(0.66, 0.34), const Offset(0.60, 0.58),
+      const Offset(0.76, 0.22), const Offset(0.80, 0.45), const Offset(0.74, 0.75),
+      const Offset(0.90, 0.16), const Offset(0.94, 0.38), const Offset(0.88, 0.64),
+      const Offset(0.12, 0.82), const Offset(0.32, 0.85), const Offset(0.58, 0.88),
+    ];
+
+    final nodes = relNodes
+        .map((p) => Offset(p.dx * size.width, p.dy * size.height))
+        .toList();
+
+    final linePaint = Paint()..strokeWidth = 1.0;
+    final glowPaint = Paint()
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
+    final corePaint = Paint()..color = const Color(0xFFE0F2FE);
+
+    // 1. Conectar nodos cercanos con líneas azul cian translúcidas
+    final double maxDist = size.width * 0.22;
+    for (int i = 0; i < nodes.length; i++) {
+      for (int j = i + 1; j < nodes.length; j++) {
+        final dist = (nodes[i] - nodes[j]).distance;
+        if (dist < maxDist) {
+          final opacity = (1.0 - (dist / maxDist)) * 0.35;
+          linePaint.color = const Color(0xFF38BDF8).withValues(alpha: opacity);
+          canvas.drawLine(nodes[i], nodes[j], linePaint);
+        }
+      }
+    }
+
+    // 2. Dibujar halo luminoso y núcleo de cada nodo
+    for (int i = 0; i < nodes.length; i++) {
+      final isBright = i % 3 == 0;
+      glowPaint.color = isBright
+          ? const Color(0xFF38BDF8).withValues(alpha: 0.45)
+          : const Color(0xFF0284C7).withValues(alpha: 0.25);
+      canvas.drawCircle(nodes[i], isBright ? 14 : 9, glowPaint);
+      canvas.drawCircle(nodes[i], isBright ? 2.5 : 1.5, corePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
