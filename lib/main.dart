@@ -4,6 +4,9 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'services/storage_stub.dart'
     if (dart.library.js_interop) 'services/storage_web.dart';
 
+import 'services/url_launcher_stub.dart'
+    if (dart.library.js_interop) 'services/url_launcher_web.dart';
+
 void main() {
   runApp(const CvApp());
 }
@@ -300,9 +303,9 @@ class _CvHomePageState extends State<CvHomePage> {
               runSpacing: 8,
               children: [
                 _contactChip(Icons.location_on, data.location),
-                _contactChip(Icons.email, data.email),
-                _contactChip(Icons.code, data.github),
-                _contactChip(Icons.work, data.linkedin),
+                _contactChip(Icons.email, data.email, url: 'mailto:${data.email}'),
+                _contactChip(Icons.code, data.github, url: data.github),
+                _contactChip(Icons.work, data.linkedin, url: data.linkedin),
               ],
             ),
             const Divider(color: Colors.white24, height: 32),
@@ -314,27 +317,44 @@ class _CvHomePageState extends State<CvHomePage> {
                 color: Color(0xFFE2E8F0),
               ),
             ),
+            const Divider(color: Colors.white24, height: 32),
+            ElevatedButton(onPressed: () => UrlService.openUrl('CV_MarioHernandez_2026.pdf') , child: const Text('Descargar PDF')),
           ],
         ),
       ),
     );
   }
 
-  Widget _contactChip(IconData icon, String text) { 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 15, color: const Color(0xFF94A3B8)),
-        const SizedBox(width: 6),
-        Flexible(
-          child: SelectableText(
-            text,
-            style: const TextStyle(fontSize: 13, color: Color(0xFFCBD5E1)),
+Widget _contactChip(IconData icon, String text, {String? url}) {
+  final content = Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 15, color: const Color(0xFF94A3B8)),
+      const SizedBox(width: 6),
+      Flexible(
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 13,
+            color: url == null ? const Color(0xFF94A3B8) : const Color.fromARGB(255, 9, 144, 248),
+            decoration: url != null ? TextDecoration.underline : null,
+            decorationColor: const Color.fromARGB(255, 9, 144, 248),
           ),
         ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
+
+  if (url == null) return content;
+
+  return MouseRegion(
+    cursor: SystemMouseCursors.click,
+    child: GestureDetector(
+      onTap: () => UrlService.openUrl(url),
+      child: content,
+    ),
+  );
+}
 
   Widget _buildSectionCard(CvSection section, int index) {
     return Card(
