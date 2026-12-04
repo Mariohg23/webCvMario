@@ -1,17 +1,22 @@
 # cv_web
 
 A new Flutter project.
+Link: [https://mariohg23.github.io/webCvMario/](https://mariohg23.github.io/webCvMario/)
 
-## Getting Started
+--
 
-This project is a starting point for a Flutter application.
+## How it works
 
-A few resources to get you started if this is your first Flutter project:
+This flutter-web works by reading the data of the cv_data.json, which could be easily modified by the user, so it helps to maintain it up to date.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+By Using GitHub Actions, each push to main branch triggers a pipeline that executes -flutter analyze- and -flutter test-, if something goes wrong, it blocks the deploytment.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+--
+
+## How can you use it.
+
+1. Fork this repository to your own GitHub account.
+2. Select GitHub Actions, and select Source in Pages.
+3. Change data on cv_data.json, the parameter --base-href"/(...)" on .github/workflows/deploy.yml and the PDF on /web.
+4. Commit and push to main, GitHub Actions will autommatically finish the job for you.
+
